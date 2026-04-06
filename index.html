@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Фабрика вайб-кодинга</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a2e; background: #fafafa; }
+
+        .hero { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 80px 20px; text-align: center; }
+        .hero h1 { font-size: 2.8em; margin-bottom: 16px; font-weight: 800; }
+        .hero h2 { font-size: 1.3em; font-weight: 400; opacity: 0.9; max-width: 600px; margin: 0 auto 24px; }
+        .hero .date { display: inline-block; background: rgba(255,255,255,0.2); padding: 8px 24px; border-radius: 50px; }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 0 20px; }
+        section { padding: 60px 0; }
+        section h3 { font-size: 1.8em; margin-bottom: 24px; }
+
+        .spots-counter { background: #fff3cd; border: 2px solid #ffc107; border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 40px; }
+        .spots-counter .number { font-size: 3em; font-weight: 800; color: #e65100; }
+
+        .benefits { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .benefit-card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .benefit-card .emoji { font-size: 2em; margin-bottom: 12px; }
+        .benefit-card h4 { font-size: 1.1em; margin-bottom: 8px; }
+        .benefit-card p { color: #666; font-size: 0.95em; }
+
+        .program-item { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+        .program-number { background: #667eea; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; }
+        .program-text h4 { font-size: 1.1em; margin-bottom: 4px; }
+        .program-text p { color: #666; }
+
+        .faq-item { background: white; border-radius: 12px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; }
+        .faq-question { padding: 20px 24px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 600; }
+        .faq-question:hover { background: #f8f8ff; }
+        .faq-arrow { transition: transform 0.3s; }
+        .faq-arrow.open { transform: rotate(180deg); }
+        .faq-answer { padding: 0 24px; max-height: 0; overflow: hidden; transition: max-height 0.3s, padding 0.3s; color: #666; }
+        .faq-answer.open { padding: 0 24px 20px; max-height: 300px; }
+
+        .trainer { background: #f0f0f5; border-radius: 12px; padding: 32px; }
+        .trainer p { font-size: 1.05em; color: #444; }
+
+        .price-section { text-align: center; background: white; border-radius: 12px; padding: 40px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .price { font-size: 2.5em; font-weight: 800; color: #667eea; margin-bottom: 8px; }
+
+        .form-section { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 60px 20px; color: white; }
+        .form-section h3 { color: white; text-align: center; }
+        .form { max-width: 500px; margin: 0 auto; }
+        .form input { width: 100%; padding: 14px 16px; border: none; border-radius: 8px; font-size: 1em; margin-bottom: 12px; }
+        .form button { width: 100%; padding: 16px; background: #FFD700; color: #1a1a2e; border: none; border-radius: 8px; font-size: 1.1em; font-weight: 700; cursor: pointer; }
+        .form button:hover { background: #ffed4a; }
+
+        .notification { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: #10b981; color: white; padding: 16px 32px; border-radius: 12px; font-weight: 600; box-shadow: 0 4px 20px rgba(0,0,0,0.2); transition: top 0.5s; z-index: 1000; }
+        .notification.show { top: 20px; }
+
+        .registrations-section { background: #f0fdf4; border: 2px solid #86efac; border-radius: 12px; padding: 24px; margin-top: 30px; color: #1a1a2e; }
+        .registrations-section h4 { margin-bottom: 16px; color: #166534; }
+        .registrations-table { width: 100%; border-collapse: collapse; }
+        .registrations-table th { text-align: left; padding: 10px 12px; background: #dcfce7; border-bottom: 2px solid #86efac; font-size: 0.9em; color: #166534; }
+        .registrations-table td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; font-size: 0.95em; }
+        .empty-state { text-align: center; padding: 30px; color: #999; font-style: italic; }
+
+        .api-badge { display: inline-block; background: #7c3aed; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; margin-left: 8px; vertical-align: middle; }
+        .server-badge { display: inline-block; background: #dc2626; color: white; padding: 4px 12px; border-radius: 20px; font-size: 0.8em; margin-left: 8px; vertical-align: middle; }
+
+        /* НОВОЕ: панель API-запросов */
+        .api-log {
+            background: #1e1b4b;
+            color: #a5b4fc;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .api-log .log-entry { margin-bottom: 4px; }
+        .api-log .method-get { color: #34d399; }
+        .api-log .method-post { color: #fbbf24; }
+        .api-log .status-ok { color: #34d399; }
+        .api-log .status-err { color: #f87171; }
+
+        footer { text-align: center; padding: 30px 20px; color: #999; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <div class="notification" id="notification"></div>
+
+    <div class="hero">
+        <h1>Фабрика вайб-кодинга</h1>
+        <h2>2-дневный онлайн-интенсив для тех, кто хочет создавать продукты с помощью AI</h2>
+        <span class="date">7–8 апреля 2026 · Онлайн · Zoom</span>
+    </div>
+
+    <section>
+        <div class="container">
+            <div class="spots-counter">
+                <div class="number" id="spotsLeft">...</div>
+                <p>мест осталось <span class="api-badge">данные с сервера</span></p>
+            </div>
+
+            <h3>Что вы получите</h3>
+            <div class="benefits">
+                <div class="benefit-card"><div class="emoji">🚀</div><h4>Работающий продукт</h4><p>Задеплоенный в интернете, с базой данных и реальным функционалом</p></div>
+                <div class="benefit-card"><div class="emoji">🎯</div><h4>Навык промптинга</h4><p>Как формулировать задачи для AI, чтобы получать результат с первых попыток</p></div>
+                <div class="benefit-card"><div class="emoji">⚙️</div><h4>Harness engineering</h4><p>Как управлять AI-агентами: инструкции, субагенты, скиллы, хуки</p></div>
+                <div class="benefit-card"><div class="emoji">🗺️</div><h4>Карта инструментов</h4><p>От Replit до Cursor — какой инструмент для какой задачи</p></div>
+            </div>
+        </div>
+    </section>
+
+    <section style="background: #f0f0f5;">
+        <div class="container">
+            <h3>Программа</h3>
+            <div class="program-item"><div class="program-number">1</div><div class="program-text"><h4>Как работает AI-разработка изнутри</h4><p>LLM, промпты, контекст, инструменты — разбираем на примере n8n</p></div></div>
+            <div class="program-item"><div class="program-number">2</div><div class="program-text"><h4>Вайб-кодинг: от идеи до продукта</h4><p>Вижен, промптинг, Replit — собираем и деплоим своё приложение</p></div></div>
+            <div class="program-item"><div class="program-number">3</div><div class="program-text"><h4>Harness engineering</h4><p>Cursor, субагенты, скиллы, хуки, MCP — делаем AI предсказуемым</p></div></div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <h3>Частые вопросы</h3>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)">Нужно ли уметь программировать?<span class="faq-arrow">▼</span></div><div class="faq-answer">Нет! Тренинг создан для неинженеров.</div></div>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)">Что я смогу создать за 2 дня?<span class="faq-arrow">▼</span></div><div class="faq-answer">Работающий веб-продукт: лендинг, дашборд, простой SaaS.</div></div>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFaq(this)">Какое оборудование нужно?<span class="faq-arrow">▼</span></div><div class="faq-answer">Ноутбук с браузером и стабильный интернет.</div></div>
+        </div>
+    </section>
+
+    <section style="background: #f0f0f5;">
+        <div class="container">
+            <h3>Тренер</h3>
+            <div class="trainer"><p><strong>Сергей Липчанский</strong> — тренер, консультант по AI-трансформации.</p></div>
+        </div>
+    </section>
+
+    <section>
+        <div class="container">
+            <div class="price-section">
+                <div class="price">40 000 ₽</div>
+                <p>Полный доступ к 2-дневному интенсиву + модуль 0</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="form-section">
+        <div class="container">
+            <h3>Записаться</h3>
+            <div class="form">
+                <input type="text" id="nameInput" placeholder="Имя">
+                <input type="email" id="emailInput" placeholder="Email">
+                <input type="tel" id="phoneInput" placeholder="Телефон">
+                <button onclick="submitForm()">Записаться <span class="server-badge">отправка на сервер</span></button>
+            </div>
+
+            <div class="registrations-section">
+                <h4>Зарегистрированные участники <span class="api-badge">GET /api/registrations</span></h4>
+                <table class="registrations-table">
+                    <thead><tr><th>#</th><th>Имя</th><th>Email</th><th>Дата</th></tr></thead>
+                    <tbody id="registrationsBody"></tbody>
+                </table>
+                <div class="empty-state" id="emptyState">Загрузка данных с сервера...</div>
+            </div>
+
+            <!-- НОВОЕ: лог API-запросов -->
+            <div class="api-log" id="apiLog">
+                <div style="color: #818cf8; margin-bottom: 8px;">API запросы:</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        Фабрика вайб-кодинга, 2026. Все права защищены.
+    </footer>
+
+    <script>
+        const API_URL = '/api/registrations';
+
+        // При загрузке — получить данные с сервера
+        loadRegistrations();
+
+        // --- Получить данные с сервера (GET) ---
+        async function loadRegistrations() {
+            logApi('GET', API_URL, 'отправка...');
+
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+
+                logApi('GET', API_URL, '200 OK — получено ' + data.total + ' записей');
+
+                document.getElementById('spotsLeft').textContent = data.spotsLeft;
+                renderTable(data.registrations);
+            } catch (error) {
+                logApi('GET', API_URL, 'ОШИБКА — сервер недоступен');
+                document.getElementById('emptyState').textContent = 'Ошибка: сервер недоступен. Запустите: python server.py';
+            }
+        }
+
+        // --- Отправить регистрацию на сервер (POST) ---
+        async function submitForm() {
+            const name = document.getElementById('nameInput').value;
+            const email = document.getElementById('emailInput').value;
+
+            if (!name || !email) {
+                showNotification('Заполните имя и email', '#ef4444');
+                return;
+            }
+
+            const body = JSON.stringify({ name: name, email: email });
+            logApi('POST', API_URL, 'отправка: ' + name + ', ' + email);
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: body
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    logApi('POST', API_URL, '201 Created — ' + data.message);
+                    showNotification('Спасибо, ' + name + '! Сервер подтвердил регистрацию.', '#10b981');
+                    document.getElementById('nameInput').value = '';
+                    document.getElementById('emailInput').value = '';
+                    document.getElementById('phoneInput').value = '';
+                    loadRegistrations();
+                } else {
+                    logApi('POST', API_URL, '400 Error — ' + data.error);
+                    showNotification('Ошибка: ' + data.error, '#ef4444');
+                }
+            } catch (error) {
+                logApi('POST', API_URL, 'ОШИБКА — сервер недоступен');
+                showNotification('Сервер недоступен', '#ef4444');
+            }
+        }
+
+        // --- Отрисовать таблицу ---
+        function renderTable(registrations) {
+            const tbody = document.getElementById('registrationsBody');
+            const emptyState = document.getElementById('emptyState');
+
+            if (!registrations || registrations.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.style.display = 'block';
+                emptyState.textContent = 'Пока нет регистраций';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+            tbody.innerHTML = registrations.map(function(reg, i) {
+                var date = reg.created_at ? new Date(reg.created_at).toLocaleDateString('ru-RU') : (reg.date || '');
+                return '<tr><td>' + (i+1) + '</td><td>' + reg.name + '</td><td>' + reg.email + '</td><td>' + date + '</td></tr>';
+            }).join('');
+        }
+
+        // --- Лог API-запросов (визуальный) ---
+        function logApi(method, url, status) {
+            const log = document.getElementById('apiLog');
+            const time = new Date().toLocaleTimeString();
+            const methodClass = method === 'GET' ? 'method-get' : 'method-post';
+            const statusClass = status.includes('ОШИБКА') || status.includes('Error') ? 'status-err' : 'status-ok';
+
+            log.innerHTML += '<div class="log-entry">' +
+                '<span style="color:#64748b">' + time + '</span> ' +
+                '<span class="' + methodClass + '">' + method + '</span> ' +
+                url + ' → <span class="' + statusClass + '">' + status + '</span>' +
+            '</div>';
+            log.scrollTop = log.scrollHeight;
+        }
+
+        // --- FAQ ---
+        function toggleFaq(el) { el.nextElementSibling.classList.toggle('open'); el.querySelector('.faq-arrow').classList.toggle('open'); }
+
+        // --- Уведомления ---
+        function showNotification(text, color) {
+            const n = document.getElementById('notification');
+            n.textContent = text; n.style.background = color; n.classList.add('show');
+            setTimeout(function() { n.classList.remove('show'); }, 3000);
+        }
+    </script>
+
+</body>
+</html>
