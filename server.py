@@ -132,7 +132,7 @@ if __name__ == "__main__":
     print("=================================")
     print("  Сервер запущен! (Python + Flask)")
     print("  База данных: Supabase (PostgreSQL)")
-    print("  Откройте: http://localhost:3000")
+    print("  Откройте: http://localhost или http://127.0.0.1")
     print("=================================")
     print()
     print("API endpoints:")
@@ -140,4 +140,4 @@ if __name__ == "__main__":
     print("  POST /api/registrations  — новая регистрация (с валидацией!)")
     print()
 
-    app.run(port=3000, debug=True)
+    app.run(host='0.0.0.0', port=80, debug=True)
